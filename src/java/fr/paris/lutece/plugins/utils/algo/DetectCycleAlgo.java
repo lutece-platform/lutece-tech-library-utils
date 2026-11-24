@@ -33,9 +33,10 @@
  */
 package fr.paris.lutece.plugins.utils.algo;
 
-import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Algorithm that will detect if a directed graph has a cycle. <br>
@@ -53,10 +54,13 @@ public class DetectCycleAlgo
 
     public boolean hasCycle( )
     {
-        List<Integer> visited = new ArrayList<>( );
-        for ( Integer i : _graph.keySet( ) )
+        // Depth-first search with three states: a node on the current path (in progress) reached again closes a cycle; a node
+        // fully explored (done) is never explored again, so each node and each edge is visited once
+        Set<Integer> setInProgress = new HashSet<>( );
+        Set<Integer> setDone = new HashSet<>( );
+        for ( Integer node : _graph.keySet( ) )
         {
-            if ( hasCycle( i, visited ) )
+            if ( hasCycle( node, setInProgress, setDone ) )
             {
                 return true;
             }
@@ -65,33 +69,39 @@ public class DetectCycleAlgo
     }
 
     /**
-     * Check to see if the current node has already been visisted. <br>
-     * If not, it will check the children of the current node.
+     * Explores the descendants of a node not explored yet.
      * 
      * @param node
      *            current node
-     * @param visited
-     *            list of already visited nodes
+     * @param setInProgress
+     *            nodes of the current path
+     * @param setDone
+     *            nodes whose descendants are already explored, without cycle
      * @return true if a cycle is detected
      */
-    private boolean hasCycle( int node, List<Integer> visited )
+    private boolean hasCycle( int node, Set<Integer> setInProgress, Set<Integer> setDone )
     {
-        if ( visited.contains( node ) )
+        if ( setDone.contains( node ) )
+        {
+            return false;
+        }
+        if ( !setInProgress.add( node ) )
         {
             return true;
         }
-        visited.add( node );
-        if ( _graph.get( node ) != null )
+        List<Integer> listNextNodes = _graph.get( node );
+        if ( listNextNodes != null )
         {
-            for ( Integer nextNode : _graph.get( node ) )
+            for ( Integer nextNode : listNextNodes )
             {
-                if ( hasCycle( nextNode, visited ) )
+                if ( hasCycle( nextNode, setInProgress, setDone ) )
                 {
                     return true;
                 }
             }
         }
-        visited.remove( visited.size( ) - 1 );
+        setInProgress.remove( node );
+        setDone.add( node );
         return false;
     }
 }
