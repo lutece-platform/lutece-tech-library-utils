@@ -59,7 +59,8 @@ public class DetectCycleGraphBuilder
 
     public DetectCycleGraphBuilder addToGraph( int startNode, int destNode )
     {
-        List<Integer> list = _graph.computeIfAbsent( startNode, ArrayList::new );
+        // not ArrayList::new: it would take the node id as initial capacity
+        List<Integer> list = _graph.computeIfAbsent( startNode, k -> new ArrayList<>( ) );
         list.add( destNode );
         return this;
     }
